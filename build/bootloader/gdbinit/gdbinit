@@ -1,0 +1,2 @@
+source /home/FahadC/esp/ESPBoy/build/bootloader/gdbinit/symbols
+source /home/FahadC/esp/ESPBoy/build/bootloader/gdbinit/connect

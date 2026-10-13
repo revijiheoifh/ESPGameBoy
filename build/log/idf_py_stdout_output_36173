@@ -1,0 +1,23 @@
+Command: ninja all
+[1/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/ESPBoy.c.obj
+/home/FahadC/esp/ESPBoy/main/ESPBoy.c: In function 'app_main':
+/home/FahadC/esp/ESPBoy/main/ESPBoy.c:19:26: warning: unused variable 'bus_config' [-Wunused-variable]
+   19 |   const spi_bus_config_t bus_config = ILI9341_PANEL_BUS_SPI_CONFIG(tftCLK, tftMOSI, tftRes * 80 * sizeof(uint16_t));
+      |                          ^~~~~~~~~~
+[2/9] Linking C static library esp-idf/main/libmain.a
+[3/9] Performing build step for 'bootloader'
+[1/1] cd /home/FahadC/esp/ESPBoy/build/bootloader && /home/FahadC/.espressif/python_env/idf6.1_py3.14_env/bin/python /home/FahadC/esp/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/FahadC/esp/ESPBoy/build/bootloader/bootloader.bin
+Bootloader binary size 0x5280 bytes. 0x2d80 bytes (36%) free.
+[4/9] No install step for 'bootloader'
+[5/9] Completed 'bootloader'
+[6/9] Generating esp-idf/esp_system/ld/sections.ld
+Skipping linker script generation, section names unchanged
+[7/9] Linking CXX executable ESPBoy.elf
+[8/9] Generating binary image from built executable
+esptool v5.5.0
+Creating ESP32-S3 image...
+Merged 3 ELF sections.
+Successfully created ESP32-S3 image.
+Generated /home/FahadC/esp/ESPBoy/build/ESPBoy.bin
+[9/9] cd /home/FahadC/esp/ESPBoy/build && /home/FahadC/.espressif/python_env/idf6.1_py3.14_env/bin/python /home/FahadC/esp/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/FahadC/esp/ESPBoy/build/partition_table/partition-table.bin /home/FahadC/esp/ESPBoy/build/ESPBoy.bin
+ESPBoy.bin binary size 0x29770 bytes. Smallest app partition is 0x100000 bytes. 0xd6890 bytes (84%) free.
