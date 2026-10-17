@@ -19,11 +19,13 @@
 #define tftDC 9
 #define tftRST 3
 #define tftCS 10
-#define tftHRes 320
+#define tftHRes 240
+#define tftVRes 320
 #define LCD_HOST SPI2_HOST
 
 static const char *TAG = "lcd";
 esp_err_t tft_init(esp_lcd_panel_io_handle_t *out_io, esp_lcd_panel_handle_t *out_panel);
+void lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle);
 
 void app_main(void)
 {
@@ -31,43 +33,15 @@ void app_main(void)
   esp_lcd_panel_handle_t panel_handle = NULL;
 
   ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
-
-  const lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
-  ESP_ERROR_CHECK(lvgl_port_init(&lvgl_cfg));
-
-  const lvgl_port_display_cfg_t disp_cfg = {
-        .io_handle = io_handle,
-        .panel_handle = panel_handle,
-        .buffer_size = 240 * 40,        // in pixels, not bytes
-        .double_buffer = true,
-        .hres = 240,
-        .vres = 320,
-        .monochrome = false,
-        .color_format = LV_COLOR_FORMAT_RGB565,
-        .rotation = {
-            .swap_xy = false,
-            .mirror_x = true,
-            .mirror_y = false,
-        },
-        .flags = {
-            .buff_dma = true,
-            .swap_bytes = true,
-        },
-    };
-    lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);
-    if (disp == NULL) {
-        ESP_LOGE("main", "lvgl_port_add_disp failed");
-        return;
-    }
-
-    if (lvgl_port_lock(0)) {
-        lv_demo_widgets();
-        lvgl_port_unlock();
-    }
+  lvgl_init(&io_handle, &panel_handle);
+ 
+  if (lvgl_port_lock(0)) {
+    lv_demo_widgets();
+    lvgl_port_unlock();
+  }
 }
 
-esp_err_t tft_init(esp_lcd_panel_io_handle_t *out_io,
-                   esp_lcd_panel_handle_t *out_panel)
+esp_err_t tft_init(esp_lcd_panel_io_handle_t *out_io, esp_lcd_panel_handle_t *out_panel)
 {
     ESP_LOGI(TAG, "Initialize SPI bus");
     const spi_bus_config_t bus_config =
@@ -96,4 +70,35 @@ esp_err_t tft_init(esp_lcd_panel_io_handle_t *out_io,
     *out_io = io_handle;        // write results into the caller's variables
     *out_panel = panel_handle;
     return ESP_OK;
+}
+
+void lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle)
+{
+  const lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
+  ESP_ERROR_CHECK(lvgl_port_init(&lvgl_cfg));
+
+  const lvgl_port_display_cfg_t disp_cfg = {
+        .io_handle = *io_handle,
+        .panel_handle = *panel_handle,
+        .buffer_size = tftHRes * 40,        // in pixels, not bytes
+        .double_buffer = true,
+        .hres = tftHRes,
+        .vres = tftVRes,
+        .monochrome = false,
+        .color_format = LV_COLOR_FORMAT_RGB565,
+        .rotation = {
+            .swap_xy = false,
+            .mirror_x = true,
+            .mirror_y = false,
+        },
+        .flags = {
+            .buff_dma = true,
+            .swap_bytes = true,
+        },
+    };
+    lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);
+    if (disp == NULL) {
+        ESP_LOGE("main", "lvgl_port_add_disp failed");
+        //return;
+    }
 }
