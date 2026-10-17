@@ -25,7 +25,7 @@
 
 static const char *TAG = "lcd";
 esp_err_t tft_init(esp_lcd_panel_io_handle_t *out_io, esp_lcd_panel_handle_t *out_panel);
-void lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle);
+esp_err_t lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle);
 
 void app_main(void)
 {
@@ -72,7 +72,7 @@ esp_err_t tft_init(esp_lcd_panel_io_handle_t *out_io, esp_lcd_panel_handle_t *ou
     return ESP_OK;
 }
 
-void lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle)
+esp_err_t lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle)
 {
   const lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
   ESP_ERROR_CHECK(lvgl_port_init(&lvgl_cfg));
@@ -99,6 +99,8 @@ void lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *pan
     lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);
     if (disp == NULL) {
         ESP_LOGE("main", "lvgl_port_add_disp failed");
-        //return;
+        return ESP_FAIL;
     }
+
+    return ESP_OK;
 }
