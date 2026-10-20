@@ -19,8 +19,8 @@
 #define tftDC 9
 #define tftRST 3
 #define tftCS 10
-#define tftHRes 240
-#define tftVRes 320
+#define tftVRes 240
+#define tftHRes 320
 #define LCD_HOST SPI2_HOST
 
 static const char *TAG = "lcd";
@@ -82,8 +82,8 @@ esp_err_t lvgl_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t
         .monochrome = false,
         .color_format = LV_COLOR_FORMAT_RGB565,
         .rotation = {
-            .swap_xy = false,
-            .mirror_x = true,
+            .swap_xy = true,
+            .mirror_x = false,
             .mirror_y = false,
         },
         .flags = {
