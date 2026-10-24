@@ -1,3 +1,4 @@
 idf_component_register(SRCS "ESPBoy.c"
                     INCLUDE_DIRS "."
-		    REQUIRES peanut_gb tft_init)
+		    REQUIRES peanut_gb tft_init
+		    PRIV_REQUIRES esp_timer)
