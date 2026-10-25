@@ -56,10 +56,69 @@ void sd_init(void)
     sdmmc_card_print_info(stdout, card);
 }
 
+uint8_t *sd_read_rom(size_t *out_size)
+{
+    char path[300];
+    bool found = false;
+
+    DIR *d = opendir(MOUNT_POINT);
+    if (!d) {
+        ESP_LOGE(TAG, "Could not open card directory");
+        return NULL;
+    }
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL) {
+        if (e->d_name[0] == '.') continue;
+        const char *ext = strrchr(e->d_name, '.');
+        if (ext && (strcasecmp(ext, ".gb") == 0 || strcasecmp(ext, ".gbc") == 0)) {
+            snprintf(path, sizeof(path), "%s/%s", MOUNT_POINT, e->d_name);
+            found = true;
+            break;
+        }
+    }
+    closedir(d);
+    if (!found) {
+        ESP_LOGE(TAG, "No ROM found on card");
+        return NULL;
+    }
+
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        ESP_LOGE(TAG, "Could not open %s", path);
+        return NULL;
+    }
+    fseek(f, 0, SEEK_END);
+    size_t size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+
+    uint8_t *buf = heap_caps_malloc(size, MALLOC_CAP_SPIRAM);
+    if (!buf) {
+        ESP_LOGE(TAG, "Not enough PSRAM for %u bytes", (unsigned)size);
+        fclose(f);
+        return NULL;
+    }
+    size_t got = fread(buf, 1, size, f);
+    fclose(f);
+    if (got != size) {
+        ESP_LOGE(TAG, "Short read: %u of %u", (unsigned)got, (unsigned)size);
+        free(buf);
+        return NULL;
+    }
+
+    ESP_LOGI(TAG, "Loaded %s (%u bytes)", path, (unsigned)size);
+    *out_size = size;
+    return buf;
+}
+
 void app_main(void)
 {
   esp_lcd_panel_io_handle_t io_handle = NULL;
   esp_lcd_panel_handle_t panel_handle = NULL;
   ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
   sd_init();  
+  size_t rom_size;
+  uint8_t *rom_data = sd_read_rom(&rom_size);
+  if (!rom_data) return;
+
+  ESP_LOGI(TAG, "First bytes: %02X %02X %02X %02X", rom_data[0], rom_data[1], rom_data[2], rom_data[3]);
 }
