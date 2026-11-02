@@ -17,5 +17,5 @@ void app_main(void)
   uint8_t *rom_data = sd_read_rom(&rom_size);
   if (!rom_data) return;
 
-  ESP_LOGI(TAG, "First bytes: %02X %02X %02X %02X", rom_data[0], rom_data[1], rom_data[2], rom_data[3]);
+  ESP_LOGI(SD_TAG, "First bytes: %02X %02X %02X %02X", rom_data[0], rom_data[1], rom_data[2], rom_data[3]);
 }

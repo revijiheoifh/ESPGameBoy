@@ -1,6 +1,6 @@
 #include "sd_card.h"
 
-static const char *TAG = "sd";
+static const char *SD_TAG = "sd";
 
 void sd_init(void)
 {
@@ -28,12 +28,12 @@ void sd_init(void)
 
     sdmmc_card_t *card;
     const char mount_point[] = MOUNT_POINT;
-    ESP_LOGI(TAG, "SD card Init");
+    ESP_LOGI(SD_TAG, "SD card Init");
 
-    ESP_LOGI(TAG, "Mounting filesystem");
+    ESP_LOGI(SD_TAG, "Mounting filesystem");
     ESP_ERROR_CHECK(esp_vfs_fat_sdspi_mount(mount_point, &host, &dev_cfg, &mount_cfg, &card));
 
-    ESP_LOGI(TAG, "Filesystem mounted");
+    ESP_LOGI(SD_TAG, "Filesystem mounted");
 
     sdmmc_card_print_info(stdout, card);
 }
@@ -45,7 +45,7 @@ uint8_t *sd_read_rom(size_t *out_size)
 
     DIR *d = opendir(MOUNT_POINT);
     if (!d) {
-        ESP_LOGE(TAG, "Could not open card directory");
+        ESP_LOGE(SD_TAG, "Could not open card directory");
         return NULL;
     }
     struct dirent *e;
@@ -60,13 +60,13 @@ uint8_t *sd_read_rom(size_t *out_size)
     }
     closedir(d);
     if (!found) {
-        ESP_LOGE(TAG, "No ROM found on card");
+        ESP_LOGE(SD_TAG, "No ROM found on card");
         return NULL;
     }
 
     FILE *f = fopen(path, "rb");
     if (!f) {
-        ESP_LOGE(TAG, "Could not open %s", path);
+        ESP_LOGE(SD_TAG, "Could not open %s", path);
         return NULL;
     }
     fseek(f, 0, SEEK_END);
@@ -75,19 +75,19 @@ uint8_t *sd_read_rom(size_t *out_size)
 
     uint8_t *buf = heap_caps_malloc(size, MALLOC_CAP_SPIRAM);
     if (!buf) {
-        ESP_LOGE(TAG, "Not enough PSRAM for %u bytes", (unsigned)size);
+        ESP_LOGE(SD_TAG, "Not enough PSRAM for %u bytes", (unsigned)size);
         fclose(f);
         return NULL;
     }
     size_t got = fread(buf, 1, size, f);
     fclose(f);
     if (got != size) {
-        ESP_LOGE(TAG, "Short read: %u of %u", (unsigned)got, (unsigned)size);
+        ESP_LOGE(SD_TAG, "Short read: %u of %u", (unsigned)got, (unsigned)size);
         free(buf);
         return NULL;
     }
 
-    ESP_LOGI(TAG, "Loaded %s (%u bytes)", path, (unsigned)size);
+    ESP_LOGI(SD_TAG, "Loaded %s (%u bytes)", path, (unsigned)size);
     *out_size = size;
     return buf;
 }

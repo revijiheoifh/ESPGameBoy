@@ -11,5 +11,7 @@
 #define MISO_PIN_SD 18
 #define MOUNT_POINT "/sdcard"
 
+static const char *SD_TAG;
+
 void sd_init(void);
 uint8_t *sd_read_rom(size_t* out_size);
