@@ -12,6 +12,7 @@
 #include "esp_lcd_types.h"
 #include "esp_log.h"
 #include "esp_lcd_panel_ops.h"
+#include <dirent.h>
 
 #define tftMISO 13 
 #define tftCLK 12
@@ -23,7 +24,7 @@
 #define tftHRes 320
 #define LCD_HOST SPI2_HOST
 
-static const char *TAG;
+static const char *LCD_TAG;
 esp_err_t tft_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle);
 
 #endif
