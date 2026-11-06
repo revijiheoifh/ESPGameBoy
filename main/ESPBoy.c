@@ -9,6 +9,8 @@
 
 #define ENABLE_LCD 1
 #define ENABLE_SOUND 0
+#define GB_W 160
+#define GB_H 144
 
 esp_lcd_panel_io_handle_t io_handle = NULL;
 esp_lcd_panel_handle_t panel_handle = NULL;
@@ -24,7 +26,7 @@ static uint16_t *line_buf;
 
 void lcd_init_buf(void)
 {
-  line_buf = heap_caps_malloc(160 * sizeof(uint16_t), MALLOC_CAP_DMA);
+  line_buf = heap_caps_malloc(GB_W * sizeof(uint16_t), MALLOC_CAP_DMA);
 }
 
 /*struct priv_t
@@ -41,15 +43,15 @@ static uint8_t gb_rom_read(struct gb_s *gb, const uint_fast32_t addr)
   return p->rom[addr];
 }*/
 
-void lcd_draw_line(const uint8_t pixel[160], const uint_fast8_t line)
+void lcd_draw_line(const uint8_t pixel[GB_W], const uint_fast8_t line)
 {
-  for(int x = 0; x < 160; x++)
+  for(int x = 0; x < GB_W; x++)
   {
     line_buf[x] = palette[pixel[x] & 3];
   }
   int x0 = 80;
   int y0 = 48 + line;
-  esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + 160, y0 + 1, line_buf);
+  esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + GB_W, y0 + 1, line_buf);
 }
 
 
@@ -66,6 +68,6 @@ void app_main(void)
   lcd_init_buf();
 
   
-  uint8_t pixels[160] = {0x5A};
-  lcd_draw_line(pixels, 3);
+  uint8_t pixels[GB_W] = {0x5A};
+  lcd_draw_line(pixels, 20);
 }
