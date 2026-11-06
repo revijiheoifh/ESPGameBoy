@@ -29,36 +29,22 @@ void lcd_init_buf(void)
   line_buf = heap_caps_malloc(GB_W * sizeof(uint16_t), MALLOC_CAP_DMA);
 }
 
-/*struct priv_t
-{
-  uint8_t *rom;
-  // uint8_t *cart_ram; This is save file but Im gonna ignore this for now
-  uint16_t fb[LCD_HEIGHT][LCD_WIDTH];
-
-};
-
-static uint8_t gb_rom_read(struct gb_s *gb, const uint_fast32_t addr)
-{
-  const struct priv_t * const p = gb->direct.priv;
-  return p->rom[addr];
-}*/
-
 void lcd_draw_line(const uint8_t pixel[GB_W], const uint_fast8_t line)
 {
   for(int x = 0; x < GB_W; x++)
   {
     line_buf[x] = palette[pixel[x] & 3];
   }
-  int x0 = 80;
-  int y0 = 48 + line;
+  int x0 = 10;
+  int y0 = 0 + line;
   esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + GB_W, y0 + 1, line_buf);
 }
-
 
 void app_main(void)
 { 
   ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
   esp_lcd_panel_invert_color(panel_handle, true);
+  esp_lcd_panel_swap_xy(panel_handle, true);
   
   sd_init();  
   size_t rom_size;
@@ -66,8 +52,7 @@ void app_main(void)
   if (!rom_data) return;
 
   lcd_init_buf();
-
   
-  uint8_t pixels[GB_W] = {0x5A};
-  lcd_draw_line(pixels, 20);
+  // uint8_t pixels[GB_W] = {0x5A};
+  // lcd_draw_line(pixels, 10);
 }
