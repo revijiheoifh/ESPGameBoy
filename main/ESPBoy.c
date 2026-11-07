@@ -12,6 +12,8 @@
 #define GB_W 160
 #define GB_H 144
 
+static const char *GB_TAG = "gb";
+
 esp_lcd_panel_io_handle_t io_handle = NULL;
 esp_lcd_panel_handle_t panel_handle = NULL;
 
@@ -22,37 +24,83 @@ static uint16_t palette[4] = {
     0x0000
 };
 
-static uint16_t *line_buf;
-
-void lcd_init_buf(void)
+struct priv_t
 {
-  line_buf = heap_caps_malloc(GB_W * sizeof(uint16_t), MALLOC_CAP_DMA);
+  uint8_t *rom;
+  uint8_t *cart_ram;
+  size_t save_size;
+  uint16_t fb[GB_H][GB_W];
+};
+
+uint8_t gb_rom_read(struct gb_s *gb, const uint_fast32_t addr)
+{
+  const struct priv_t * const p = gb ->direct.priv;
+  return p->rom[addr];
 }
 
-void lcd_draw_line(const uint8_t pixel[GB_W], const uint_fast8_t line)
+uint8_t gb_cart_ram_read(struct gb_s *gb, const uint_fast32_t addr)
 {
-  for(int x = 0; x < GB_W; x++)
-  {
-    line_buf[x] = palette[pixel[x] & 3];
+  const struct priv_t * const p = gb->direct.priv;
+  return p->cart_ram[addr];
+}
+
+void gb_cart_ram_write(struct gb_s *gb, const uint_fast32_t addr, const uint8_t val)
+{
+  const struct priv_t * const p = gb->direct.priv;
+  p->cart_ram[addr] = val;
+}
+
+void gb_error(struct gb_s *gb, const enum gb_error_e gb_err, const uint16_t addr)
+{
+  static const char *gb_err_str[GB_INVALID_MAX] = {
+    "UNKNOWN",
+    "INVALID OPCODE",
+    "INVALID READ",
+    "INVALID WRITE",
+    ""
+  };
+
+  uint8_t instr_byte = __gb_read(gb, addr);
+
+  if (addr >= 0x4000 && addr < 0x8000) {
+    /* Switchable ROM bank area: also report which bank and the real file offset. */
+    uint32_t rom_offset = (uint32_t)(addr - 0x4000) +
+                          (uint32_t)gb->selected_rom_bank * 0x4000;
+    ESP_LOGE(GB_TAG, "%s at 0x%04X (bank %d, file offset 0x%lX), byte %02X",
+             gb_err_str[gb_err], addr, gb->selected_rom_bank,
+             (unsigned long)rom_offset, instr_byte);
+  } else {
+    ESP_LOGE(GB_TAG, "%s at 0x%04X, byte %02X",
+             gb_err_str[gb_err], addr, instr_byte);
   }
-  int x0 = 10;
-  int y0 = 0 + line;
-  esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + GB_W, y0 + 1, line_buf);
+
+  ESP_LOGE(GB_TAG, "Emulator halted.");
+
+  /* Stop here so the message stays readable. Swap for esp_restart() if you'd rather reboot. */
+  while (1) {
+    vTaskDelay(pdMS_TO_TICKS(1000));
+  }
 }
 
 void app_main(void)
-{ 
-  ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
-  esp_lcd_panel_invert_color(panel_handle, true);
-  esp_lcd_panel_swap_xy(panel_handle, true);
-  
+{
   sd_init();  
   size_t rom_size;
   uint8_t *rom_data = sd_read_rom(&rom_size);
   if (!rom_data) return;
 
-  lcd_init_buf();
+  static struct gb_s gb;
+  static struct priv_t priv =
+  {
+    .rom = NULL,
+    .cart_ram = NULL
+  };
   
-  // uint8_t pixels[GB_W] = {0x5A};
-  // lcd_draw_line(pixels, 10);
+  enum gb_init_error_e gb_ret;
+
+  //gb_ret = gb_init(&gb, &gb_rom_read, &gb_cart_ram_read, &gb_cart_ram_write, &gb_error, &priv);
+
+  ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
+  esp_lcd_panel_invert_color(panel_handle, true);
+  esp_lcd_panel_swap_xy(panel_handle, true);
 }
