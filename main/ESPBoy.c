@@ -11,6 +11,7 @@
 #define ENABLE_SOUND 0
 #define GB_W 160
 #define GB_H 144
+#define LCD_PALETTE_ALL 0x30
 
 static const char *GB_TAG = "gb";
 
@@ -82,12 +83,26 @@ void gb_error(struct gb_s *gb, const enum gb_error_e gb_err, const uint16_t addr
   }
 }
 
+void lcd_draw_line(struct gb_s *gb, const uint8_t pixels[GB_W], const uint_fast8_t line)
+{
+  struct priv_t *priv = gb->direct.priv;
+  for(unsigned int x = 0; x < GB_W; x++)
+  {
+    priv->fb[line][x] = palette[pixels[x] & 3];
+  }
+}
+
 void app_main(void)
 {
   sd_init();  
   size_t rom_size;
   uint8_t *rom_data = sd_read_rom(&rom_size);
   if (!rom_data) return;
+
+  
+  ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
+  esp_lcd_panel_invert_color(panel_handle, true);
+  esp_lcd_panel_swap_xy(panel_handle, true);
 
   static struct gb_s gb;
   static struct priv_t priv =
@@ -97,10 +112,21 @@ void app_main(void)
   };
   
   enum gb_init_error_e gb_ret;
+  priv.rom = rom_data;
+ 
+  gb_ret = gb_init(&gb, &gb_rom_read, &gb_cart_ram_read, &gb_cart_ram_write, &gb_error, &priv);
 
-  //gb_ret = gb_init(&gb, &gb_rom_read, &gb_cart_ram_read, &gb_cart_ram_write, &gb_error, &priv);
+  ESP_LOGI(GB_TAG, "GB Emulator initialised");
 
-  ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
-  esp_lcd_panel_invert_color(panel_handle, true);
-  esp_lcd_panel_swap_xy(panel_handle, true);
+  gb_init_lcd(&gb, &lcd_draw_line);
+
+  const int x0 = (320 - 160) / 2;   // 80
+  const int y0 = (240 - 144) / 2;   // 48
+
+  while(1)
+  {
+    gb_run_frame(&gb);
+
+    esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
+  }
 }
