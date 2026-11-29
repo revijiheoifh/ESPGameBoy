@@ -92,7 +92,6 @@ void lcd_draw_line(struct gb_s *gb, const uint8_t pixels[GB_W], const uint_fast8
     priv->fb[line][x] = palette[pixels[x] & 3];
   }
 }
-//
 
 // buttons
 typedef struct {
@@ -129,19 +128,25 @@ void button_init()
 
 void button_read(struct gb_s *gb)
 {
-  uint8_t state = 0xFF;
-  
-  for(int i = 0; i < sizeof(button_map)/sizeof(button_map[0]); i++)
-  {
-    if (gpio_get_level(button_map[i].pin) == 1)
+    uint8_t state = 0xFF;
+
+    for (int i = 0; i < sizeof(button_map) / sizeof(button_map[0]); i++)
     {
-      state &= ~button_map[i].mask;
+        int level = gpio_get_level(button_map[i].pin);
+
+        ESP_LOGI("Button", "GPIO %d: %d",
+                 button_map[i].pin, level);
+
+	ESP_LOGI("Button", "DOWN GPIO: %d",
+        gpio_get_level(GPIO_NUM_6));
+        if (level == 1)
+        {
+            state &= ~button_map[i].mask;
+        }
     }
-  }
 
-  gb->direct.joypad = state;
+    gb->direct.joypad = state;
 }
-
 
 
 void app_main(void)
@@ -175,15 +180,13 @@ void app_main(void)
 
   const int x0 = (320 - 160) / 2;   // 80
   const int y0 = (240 - 144) / 2;   // 48
-
   
   while(1)
   {
     button_read(&gb);
-    ESP_LOGI("Button", "Button pressed: 0x%02X", gb.direct.joypad);
     gb_run_frame(&gb);
     esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
 
-    vTaskDelay(1);
+    vTaskDelay(pdMS_TO_TICKS(0.5));
   }
 }
