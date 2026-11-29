@@ -18,6 +18,7 @@ static const char *GB_TAG = "gb";
 esp_lcd_panel_io_handle_t io_handle = NULL;
 esp_lcd_panel_handle_t panel_handle = NULL;
 
+// Block for emulating GB
 static uint16_t palette[4] = {
     0xFFFF,
     0x55AD, // 0xAD55 byte-swapped
@@ -92,9 +93,66 @@ void lcd_draw_line(struct gb_s *gb, const uint8_t pixels[GB_W], const uint_fast8
   }
 }
 
+// buttons
+typedef struct {
+  gpio_num_t pin;
+  uint8_t mask;
+  
+} buttons_t;
+
+static const buttons_t button_map[] = {
+  {GPIO_NUM_4, JOYPAD_UP},
+  {GPIO_NUM_5, JOYPAD_RIGHT},
+  {GPIO_NUM_6, JOYPAD_DOWN},
+  {GPIO_NUM_7, JOYPAD_LEFT},
+  {GPIO_NUM_1, JOYPAD_B},
+  {GPIO_NUM_2, JOYPAD_A},
+  {GPIO_NUM_21, JOYPAD_START},
+  {GPIO_NUM_8, JOYPAD_SELECT},
+};
+
+void button_init()
+{
+  for(int i = 0; i < sizeof(button_map)/sizeof(button_map[0]); i++)
+  {
+    gpio_config_t io_conf = {
+      .pin_bit_mask = (1ULL << button_map[i].pin),
+      .mode = GPIO_MODE_INPUT,
+      .pull_down_en = GPIO_PULLDOWN_ENABLE,
+      .pull_up_en = GPIO_PULLUP_DISABLE,
+      .intr_type = GPIO_INTR_DISABLE,
+    };
+    gpio_config(&io_conf);
+  }
+}
+
+void button_read(struct gb_s *gb)
+{
+    uint8_t state = 0xFF;
+
+    for (int i = 0; i < sizeof(button_map) / sizeof(button_map[0]); i++)
+    {
+        int level = gpio_get_level(button_map[i].pin);
+
+        ESP_LOGI("Button", "GPIO %d: %d",
+                 button_map[i].pin, level);
+
+	ESP_LOGI("Button", "DOWN GPIO: %d",
+        gpio_get_level(GPIO_NUM_6));
+        if (level == 1)
+        {
+            state &= ~button_map[i].mask;
+        }
+    }
+
+    gb->direct.joypad = state;
+}
+
+
 void app_main(void)
 {
-  sd_init();  
+  sd_init();
+  button_init();
   size_t rom_size;
   uint8_t *rom_data = sd_read_rom(&rom_size);
   if (!rom_data) return;
@@ -122,13 +180,13 @@ void app_main(void)
 
   const int x0 = (320 - 160) / 2;   // 80
   const int y0 = (240 - 144) / 2;   // 48
-
+  
   while(1)
   {
+    button_read(&gb);
     gb_run_frame(&gb);
-
     esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
 
-    vTaskDelay(1);
+    vTaskDelay(pdMS_TO_TICKS(0.5));
   }
 }
