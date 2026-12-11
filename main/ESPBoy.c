@@ -134,11 +134,11 @@ void button_read(struct gb_s *gb)
     {
         int level = gpio_get_level(button_map[i].pin);
 
-        ESP_LOGI("Button", "GPIO %d: %d",
-                 button_map[i].pin, level);
+        //ESP_LOGI("Button", "GPIO %d: %d",
+        //         button_map[i].pin, level);
 
-	ESP_LOGI("Button", "DOWN GPIO: %d",
-        gpio_get_level(GPIO_NUM_6));
+        //ESP_LOGI("Button", "DOWN GPIO: %d",
+        //gpio_get_level(GPIO_NUM_6));
         if (level == 1)
         {
             state &= ~button_map[i].mask;
@@ -187,6 +187,6 @@ void app_main(void)
     gb_run_frame(&gb);
     esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
 
-    vTaskDelay(pdMS_TO_TICKS(0.5));
+    vTaskDelay(pdMS_TO_TICKS(1));
   }
 }
