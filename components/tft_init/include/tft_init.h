@@ -14,17 +14,17 @@
 #include "esp_lcd_panel_ops.h"
 #include <dirent.h>
 
-#define tftMISO 13 
-#define tftCLK 12
-#define tftMOSI 11
+#define tftMISO 18 
+#define tftCLK 17
+#define tftMOSI 16
 #define tftDC 9
 #define tftRST 3
 #define tftCS 10
 #define tftVRes 240
 #define tftHRes 320
-#define LCD_HOST SPI2_HOST
+#define LCD_HOST SPI3_HOST
 
 static const char *LCD_TAG;
-esp_err_t tft_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle);
+esp_err_t tft_init(esp_lcd_panel_io_handle_t *io_handle, esp_lcd_panel_handle_t *panel_handle, spi_device_handle_t *spi_handle);
 
 #endif

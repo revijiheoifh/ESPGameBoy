@@ -14,4 +14,5 @@
 static const char *SD_TAG;
 
 void sd_init(void);
+void mount_sd_reader(void);
 uint8_t *sd_read_rom(size_t* out_size);

@@ -14,7 +14,10 @@ void sd_init(void)
     };
 
     ESP_ERROR_CHECK(spi_bus_initialize(SPI3_HOST, &bus_cfg, SDSPI_DEFAULT_DMA));
+}
 
+void mount_sd_reader(void)
+{
     sdspi_device_config_t dev_cfg = SDSPI_DEVICE_CONFIG_DEFAULT();
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
     dev_cfg.host_id = SPI3_HOST;

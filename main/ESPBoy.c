@@ -17,6 +17,7 @@ static const char *GB_TAG = "gb";
 
 esp_lcd_panel_io_handle_t io_handle = NULL;
 esp_lcd_panel_handle_t panel_handle = NULL;
+spi_device_handle_t spi_handle = NULL;
 
 // Block for emulating GB
 static uint16_t palette[4] = {
@@ -133,12 +134,6 @@ void button_read(struct gb_s *gb)
     for (int i = 0; i < sizeof(button_map) / sizeof(button_map[0]); i++)
     {
         int level = gpio_get_level(button_map[i].pin);
-
-        //ESP_LOGI("Button", "GPIO %d: %d",
-        //         button_map[i].pin, level);
-
-        //ESP_LOGI("Button", "DOWN GPIO: %d",
-        //gpio_get_level(GPIO_NUM_6));
         if (level == 1)
         {
             state &= ~button_map[i].mask;
@@ -153,15 +148,17 @@ void app_main(void)
 {
   sd_init();
   button_init();
-  size_t rom_size;
-  uint8_t *rom_data = sd_read_rom(&rom_size);
-  if (!rom_data) return;
-
   
-  ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
+  ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle, &spi_handle));
   esp_lcd_panel_invert_color(panel_handle, true);
   esp_lcd_panel_swap_xy(panel_handle, true);
 
+  mount_sd_reader();
+  
+  size_t rom_size;
+  uint8_t *rom_data = sd_read_rom(&rom_size);
+  if (!rom_data) return;
+  
   static struct gb_s gb;
   static struct priv_t priv =
   {
