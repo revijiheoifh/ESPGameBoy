@@ -13,11 +13,11 @@ void sd_init(void)
         .max_transfer_sz = 4000,
     };
 
-    ESP_ERROR_CHECK(spi_bus_initialize(SPI3_HOST, &bus_cfg, SDSPI_DEFAULT_DMA));
+    ESP_ERROR_CHECK(spi_bus_initialize(SD_HOST, &bus_cfg, SDSPI_DEFAULT_DMA));
 
     sdspi_device_config_t dev_cfg = SDSPI_DEVICE_CONFIG_DEFAULT();
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
-    dev_cfg.host_id = SPI3_HOST;
+    dev_cfg.host_id = SD_HOST;
     dev_cfg.gpio_cs = CS_PIN_SD;
 
     esp_vfs_fat_sdmmc_mount_config_t mount_cfg = {

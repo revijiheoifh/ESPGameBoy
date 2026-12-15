@@ -5,11 +5,12 @@
 #include "esp_log.h"
 #include <dirent.h>
 
-#define CS_PIN_SD 15
-#define MOSI_PIN_SD 16
-#define CLK_PIN_SD 17
-#define MISO_PIN_SD 18
+#define CS_PIN_SD 10
+#define MOSI_PIN_SD 11
+#define CLK_PIN_SD 12
+#define MISO_PIN_SD 13
 #define MOUNT_POINT "/sdcard"
+#define SD_HOST SPI2_HOST
 
 static const char *SD_TAG;
 

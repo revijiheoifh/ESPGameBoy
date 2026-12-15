@@ -157,7 +157,6 @@ void app_main(void)
   uint8_t *rom_data = sd_read_rom(&rom_size);
   if (!rom_data) return;
 
-  
   ESP_ERROR_CHECK(tft_init(&io_handle, &panel_handle));
   esp_lcd_panel_invert_color(panel_handle, true);
   esp_lcd_panel_swap_xy(panel_handle, true);
