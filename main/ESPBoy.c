@@ -6,6 +6,7 @@
 #include "tft_init.h"
 #include "sd_card.h"
 #include "minigb_apu.h"
+#include "driver/i2s_pdm.h"
 
 uint8_t audio_read(uint16_t addr);
 void audio_write(uint16_t addr, uint8_t val);
@@ -203,6 +204,6 @@ void app_main(void)
     gb_run_frame(&gb);
     esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
 
-    vTaskDelay(pdMS_TO_TICKS(1));
+    vTaskDelay(1);
   }
 }
