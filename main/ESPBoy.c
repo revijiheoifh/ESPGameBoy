@@ -4,11 +4,16 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "tft_init.h"
-#include "peanut_gb.h"
 #include "sd_card.h"
+#include "minigb_apu.h"
+
+uint8_t audio_read(uint16_t addr);
+void audio_write(uint16_t addr, uint8_t val);
+
+#include "peanut_gb.h"
 
 #define ENABLE_LCD 1
-#define ENABLE_SOUND 0
+// #define ENABLE_SOUND 0
 #define GB_W 160
 #define GB_H 144
 #define LCD_PALETTE_ALL 0x30
@@ -34,6 +39,8 @@ struct priv_t
   uint16_t fb[GB_H][GB_W];
 };
 
+static struct minigb_apu_ctx apu;
+
 uint8_t gb_rom_read(struct gb_s *gb, const uint_fast32_t addr)
 {
   const struct priv_t * const p = gb ->direct.priv;
@@ -50,6 +57,21 @@ void gb_cart_ram_write(struct gb_s *gb, const uint_fast32_t addr, const uint8_t 
 {
   const struct priv_t * const p = gb->direct.priv;
   p->cart_ram[addr] = val;
+}
+
+uint8_t audio_read(uint16_t addr)
+{
+  return minigb_apu_audio_read(&apu, addr);
+}
+
+void audio_write(uint16_t addr, uint8_t val)
+{
+  minigb_apu_audio_write(&apu, addr, val);
+}
+
+void audio_callback(void *ptr, uint8_t *data, int len)
+{
+  minigb_apu_audio_callback(&apu, (void *)data);
 }
 
 void gb_error(struct gb_s *gb, const enum gb_error_e gb_err, const uint16_t addr)
@@ -133,12 +155,6 @@ void button_read(struct gb_s *gb)
     for (int i = 0; i < sizeof(button_map) / sizeof(button_map[0]); i++)
     {
         int level = gpio_get_level(button_map[i].pin);
-
-        //ESP_LOGI("Button", "GPIO %d: %d",
-        //         button_map[i].pin, level);
-
-        //ESP_LOGI("Button", "DOWN GPIO: %d",
-        //gpio_get_level(GPIO_NUM_6));
         if (level == 1)
         {
             state &= ~button_map[i].mask;
@@ -148,6 +164,7 @@ void button_read(struct gb_s *gb)
     gb->direct.joypad = state;
 }
 
+// implement i2s stuff here
 
 void app_main(void)
 {

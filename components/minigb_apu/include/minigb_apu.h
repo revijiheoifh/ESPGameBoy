@@ -13,6 +13,8 @@
 # define AUDIO_SAMPLE_RATE	32768
 #endif
 
+#define MINIGB_APU_AUDIO_FORMAT_S16SYS
+
 /* The audio output format is in platform native endian. */
 #if defined(MINIGB_APU_AUDIO_FORMAT_S16SYS)
 typedef int16_t audio_sample_t;
