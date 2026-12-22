@@ -7,14 +7,19 @@
 #include "sd_card.h"
 #include "minigb_apu.h"
 #include "driver/i2s_pdm.h"
+#include "pwm_audio.h"
+
+#define STREAM_LEN (AUDIO_SAMPLE_RATE * 70224ULL / 4194304 * 2)
+#define ENABLE_SOUND 1
 
 uint8_t audio_read(uint16_t addr);
 void audio_write(uint16_t addr, uint8_t val);
+pwm_audio_config_t pac;
+static audio_sample_t stream[STREAM_LEN];
 
 #include "peanut_gb.h"
 
 #define ENABLE_LCD 1
-// #define ENABLE_SOUND 0
 #define GB_W 160
 #define GB_H 144
 #define LCD_PALETTE_ALL 0x30
@@ -70,7 +75,7 @@ void audio_write(uint16_t addr, uint8_t val)
   minigb_apu_audio_write(&apu, addr, val);
 }
 
-void audio_callback(void *ptr, uint8_t *data, int len)
+void audio_callback(uint8_t *data, int len)
 {
   minigb_apu_audio_callback(&apu, (void *)data);
 }
@@ -129,7 +134,7 @@ static const buttons_t button_map[] = {
   {GPIO_NUM_6, JOYPAD_DOWN},
   {GPIO_NUM_7, JOYPAD_LEFT},
   {GPIO_NUM_1, JOYPAD_B},
-  {GPIO_NUM_2, JOYPAD_A},
+  //{GPIO_NUM_2, JOYPAD_A},
   {GPIO_NUM_21, JOYPAD_START},
   {GPIO_NUM_8, JOYPAD_SELECT},
 };
@@ -165,7 +170,20 @@ void button_read(struct gb_s *gb)
     gb->direct.joypad = state;
 }
 
-// implement i2s stuff here
+// implement pwm stuff here
+void audio_set_play()
+{
+  pac.duty_resolution = LEDC_TIMER_10_BIT;
+  pac.gpio_num_left = GPIO_NUM_2;
+  pac.ledc_channel_left = LEDC_CHANNEL_0;
+  pac.ledc_timer_sel = LEDC_TIMER_0;
+  pac.ringbuf_len = 1024 * 8;
+  pac.gpio_num_right = -1;
+
+  pwm_audio_init(&pac);
+  pwm_audio_set_param(AUDIO_SAMPLE_RATE, 16, 1);
+  pwm_audio_start();
+}
 
 void app_main(void)
 {
@@ -197,12 +215,21 @@ void app_main(void)
 
   const int x0 = (320 - 160) / 2;   // 80
   const int y0 = (240 - 144) / 2;   // 48
+
+  minigb_apu_audio_init(&apu);
+  audio_set_play();
   
   while(1)
   {
     button_read(&gb);
     gb_run_frame(&gb);
     esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
+
+    audio_callback((uint8_t* )stream, sizeof(stream));
+
+    size_t written = 0;
+    
+    pwm_audio_write((uint8_t *)stream, sizeof(stream) / 2, &written, portMAX_DELAY);
 
     vTaskDelay(1);
   }
