@@ -60,34 +60,49 @@ void lcd_draw_line(struct gb_s *gb, const uint8_t pixels[GB_W], const uint_fast8
   }
 }
 
-void button_init()
+void button_define(gpio_num_t button_num, gpio_mode_t io, gpio_pullup_t up, gpio_pulldown_t down, gpio_int_type_t intr)
 {
-  for(int i = 0; i < sizeof(button_map)/sizeof(button_map[0]); i++)
-  {
-    gpio_config_t io_conf = {
-      .pin_bit_mask = (1ULL << button_map[i].pin),
-      .mode = GPIO_MODE_INPUT,
-      .pull_down_en = GPIO_PULLDOWN_ENABLE,
-      .pull_up_en = GPIO_PULLUP_DISABLE,
-      .intr_type = GPIO_INTR_DISABLE,
-    };
-    gpio_config(&io_conf);
-  }
+  gpio_config_t io_conf = {
+    .pin_bit_mask = (1ULL << button_num),
+    .mode = io,
+    .pull_up_en = up,
+    .pull_down_en = down,
+    .intr_type = intr
+  };
+  gpio_config(&io_conf);
 }
 
-void button_read(struct gb_s *gb)
+void button_init()
 {
-    uint8_t state = 0xFF;
+  button_define(LATCH_PIN, GPIO_MODE_OUTPUT, GPIO_PULLUP_DISABLE, GPIO_PULLDOWN_DISABLE, GPIO_INTR_DISABLE);
+  button_define(CLK_PIN_SHIFT_REG, GPIO_MODE_OUTPUT, GPIO_PULLUP_DISABLE, GPIO_PULLDOWN_DISABLE, GPIO_INTR_DISABLE);
+  button_define(DATA_PIN, GPIO_MODE_INPUT, GPIO_PULLUP_DISABLE, GPIO_PULLDOWN_DISABLE, GPIO_INTR_DISABLE);
+}
 
-    for (int i = 0; i < sizeof(button_map) / sizeof(button_map[0]); i++)
-    {
-        int level = gpio_get_level(button_map[i].pin);
+void button_detect(struct gb_s *gb)
+{
+  uint8_t stored_state = 0x00;
+  uint8_t state = 0xFF;
+  gpio_set_level(LATCH_PIN, 0);
+  gpio_set_level(LATCH_PIN, 1);
 
-        if (level == 1)
-        {
-            state &= ~button_map[i].mask;
-        }
-    }
+  for(int i = 0; i < NUM_OF_BITS; i++)
+  {
+    int data = gpio_get_level(DATA_PIN);
+    stored_state |= data << (NUM_OF_BITS - 1 - i);
+    gpio_set_level(CLK_PIN_SHIFT_REG, 1);
+    gpio_set_level(CLK_PIN_SHIFT_REG, 0);
+  }
 
-    gb->direct.joypad = state;
+  // DON'T LOOK AT ME! IM HIDEOUS!!!! D:
+  if (stored_state == 0xEF) state = 0xBF;
+  if (stored_state == 0xDF) state = 0xDF;
+  if (stored_state == 0xBF) state = 0x7F;
+  if (stored_state == 0x7F) state = 0xEF;
+  if (stored_state == 0xFE) state = 0xFB;
+  if (stored_state == 0xFD) state = 0xF7;
+  if (stored_state == 0xF7) state = 0xFE;
+  if (stored_state == 0xFB) state = 0xFD;
+  if (stored_state == 0xF0) state = 0xF0;
+  gb->direct.joypad = state;
 }
