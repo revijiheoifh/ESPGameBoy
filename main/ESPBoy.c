@@ -41,7 +41,7 @@ void app_main(void)
   
   while(1)
   {
-    button_read(&gb);
+    button_detect(&gb);
     gb_run_frame(&gb);
     esp_lcd_panel_draw_bitmap(panel_handle, x0, y0, x0 + LCD_WIDTH, y0 + LCD_HEIGHT, priv.fb);
 
