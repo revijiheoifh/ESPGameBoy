@@ -1,6 +1,22 @@
 #define PEANUT_GB_HEADER_ONLY
 #include "game_handling.h"
 
+
+uint8_t audio_read(uint16_t addr)
+{
+  return minigb_apu_audio_read(&apu, addr);
+}
+
+void audio_write(uint16_t addr, uint8_t val)
+{
+  minigb_apu_audio_write(&apu, addr, val); 
+}
+
+void audio_callback(void *ptr, uint8_t *data, int len)
+{
+  minigb_apu_audio_callback(&apu, (void *)data);
+}
+
 uint8_t gb_rom_read(struct gb_s *gb, const uint_fast32_t addr)
 {
   const struct priv_t * const p = gb ->direct.priv;

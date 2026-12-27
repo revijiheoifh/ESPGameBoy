@@ -12,7 +12,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "gb_apu.h"
+#include "minigb_apu.h"
 
 #define DMG_CLOCK_FREQ_U	((unsigned)DMG_CLOCK_FREQ)
 #define AUDIO_NSAMPLES		(AUDIO_SAMPLES_TOTAL)

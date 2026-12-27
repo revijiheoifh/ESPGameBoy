@@ -11,6 +11,7 @@
 
 #ifndef AUDIO_SAMPLE_RATE
 # define AUDIO_SAMPLE_RATE	32768
+//#define AUDIO_SAMPLE_RATE 44100
 #endif
 
 /* The audio output format is in platform native endian. */
