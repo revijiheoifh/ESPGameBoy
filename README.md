@@ -20,3 +20,8 @@ I really appreciate having my time wasted on an audio goose chase)
 - [Audio amplifier (I2S/DAC)](https://www.amazon.co.uk/dp/B0C9HG6N8X)
 - some resistors, capacitors, and buttons (obviously)
 - hardware for power will be added later
+
+## Pictures
+<img width="3024" height="4032" alt="IMG-20261227-WA0001" src="https://github.com/user-attachments/assets/add0f668-4d96-4b21-804e-a5f78f0761c0" />
+<img width="3024" height="4032" alt="IMG-20261227-WA0003" src="https://github.com/user-attachments/assets/11fe1b71-d2a0-4437-8ed1-c92d72a3fc66" />
+
