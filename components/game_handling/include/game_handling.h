@@ -1,14 +1,27 @@
 #ifndef GAME_HANDLING
 #define GAME_HANDLING
 
+#include "minigb_apu.h"
+#include <stdint.h>
+#include <stdlib.h>
+#include "driver/gpio.h"
+
+#define ENABLE_SOUND 1
+
+uint8_t audio_read(uint16_t addr);
+void audio_write(uint16_t addr, uint8_t val);
+void audio_callback(void *ptr, uint8_t *data, int len);
+
+
+static struct minigb_apu_ctx apu;
+
+#include "peanut_gb.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
-#include "peanut_gb.h"
-#include "driver/gpio.h"
 
 #define ENABLE_LCD 1
-#define ENABLE_SOUND 0
+
 #define GB_W 160
 #define GB_H 144
 #define LCD_PALETTE_ALL 0x30
