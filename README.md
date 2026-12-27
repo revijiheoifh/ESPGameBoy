@@ -1,4 +1,4 @@
-# ESPBoy
+# ESP Gameboy
 
 It is as the title says. It's a recreation of the Game Boy, built around ESP32-S3 using [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/linux-macos-setup-legacy.html).
 
